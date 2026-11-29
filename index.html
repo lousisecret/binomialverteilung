@@ -1,0 +1,384 @@
+<title>Lernseite Binomialverteilung</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: Karopapier-Heft — schmale Lesespalte, Formeln als Merkkästen mit Textmarker, ein großer interaktiver Rechner in der Mitte */
+:root{
+  --paper:#fbfcfe; --grid:#e3e9f3; --ink:#18223a; --muted:#56627a;
+  --blue:#2346b8; --blue-soft:#e6ecfb; --marker:#fff1a8; --red:#c4372c;
+  --card:#ffffff; --line:#cfd8e8; --bar:#9fb1df;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111726; --grid:#1b2336; --ink:#e6ebf5; --muted:#9aa6bf;
+  --blue:#8ea8ff; --blue-soft:#1e2a4d; --marker:#4a4115; --red:#ff8a7e;
+  --card:#161e31; --line:#2b3550; --bar:#3c4f88; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111726; --grid:#1b2336; --ink:#e6ebf5; --muted:#9aa6bf;
+  --blue:#8ea8ff; --blue-soft:#1e2a4d; --marker:#4a4115; --red:#ff8a7e;
+  --card:#161e31; --line:#2b3550; --bar:#3c4f88; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:860px;margin:0 auto}
+header{padding-block:3rem 1.5rem}
+.eyebrow{font:600 .75rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font:700 clamp(2.1rem,6vw,3.4rem)/1.05 var(--display);margin:.6rem 0 .8rem;text-wrap:balance}
+h1 .b{font-family:var(--mono);font-weight:600;color:var(--blue);font-size:.7em;white-space:nowrap}
+.lead{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.4rem}
+nav a{font:500 .85rem var(--body);color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:.3rem .7rem;border-radius:999px}
+nav a:hover,nav a:focus-visible{border-color:var(--blue);color:var(--blue);outline:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.6rem clamp(1rem,4vw,2rem);margin-top:1.4rem}
+h2{font:700 1.5rem/1.2 var(--display);margin:0 0 .8rem;text-wrap:balance;display:flex;gap:.6rem;align-items:baseline}
+h2 .n{font:600 .9rem var(--mono);color:var(--blue)}
+h3{font:700 1.08rem var(--display);margin:1.4rem 0 .4rem}
+p,li{max-width:66ch}
+ul,ol{padding-left:1.2rem}
+li{margin:.25rem 0}
+.mark{background:linear-gradient(transparent 55%,var(--marker) 55%);padding:0 .1em}
+.formula{background:var(--blue-soft);border-radius:8px;padding:1rem 1.2rem;margin:1rem 0;font:400 1.15rem/1.5 var(--mono);overflow-x:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.formula .lbl{font:600 .7rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--blue);width:100%}
+.bc{display:inline-flex;align-items:center;vertical-align:middle}
+.bc .par{font-size:2.2em;font-weight:300;line-height:1}
+.bc .st{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;font-size:.9em}
+sup{font-size:.7em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.box{border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;min-width:0}
+.box b{font-family:var(--display)}
+.box p{margin:.3rem 0 0;font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td code,.mono{font-family:var(--mono);font-size:.9em}
+code{font-family:var(--mono);background:var(--blue-soft);padding:.05em .35em;border-radius:4px;font-size:.88em}
+/* Rechner */
+.calc{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:1.4rem}
+@media (max-width:700px){.calc{grid-template-columns:1fr}}
+.ctrl{display:flex;flex-direction:column;gap:.9rem}
+.ctrl label{display:flex;justify-content:space-between;font:500 .85rem var(--body);color:var(--muted)}
+.ctrl label output{font:600 .95rem var(--mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select,input[type=number]{font:500 .95rem var(--body);padding:.45rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+.res{background:var(--blue-soft);border-radius:8px;padding:.9rem 1rem}
+.res .q{font:500 .9rem var(--mono);color:var(--muted)}
+.res .v{font:700 1.9rem var(--mono);color:var(--blue);font-variant-numeric:tabular-nums}
+.res .s{font:400 .82rem var(--body);color:var(--muted);margin-top:.3rem}
+.stats{display:flex;gap:1rem;flex-wrap:wrap;font:500 .85rem var(--mono);color:var(--muted);margin-top:.5rem}
+.stats span b{color:var(--ink)}
+.chart{min-width:0}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:.4rem}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;vertical-align:-1px;margin-right:.3rem}
+.gtr{font:400 .85rem var(--mono);margin-top:.6rem;color:var(--muted)}
+/* Aufgaben */
+details{border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem;margin:.6rem 0;background:var(--paper)}
+summary{cursor:pointer;font-weight:600}
+summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.task{margin:1.2rem 0 0}
+.task .t{font-weight:600}
+.quiz{display:flex;flex-direction:column;gap:.7rem}
+.quiz .row{display:flex;gap:.5rem;flex-wrap:wrap}
+.quiz input{max-width:180px}
+button{font:600 .9rem var(--body);padding:.5rem 1rem;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fb{font-weight:600;min-height:1.5em}
+.ok{color:#1f8a4c}.no{color:var(--red)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ok{color:#6fd39a}}
+:root[data-theme="dark"] .ok{color:#6fd39a}
+.warn{border-left:3px solid var(--red);padding:.2rem 0 .2rem .9rem;margin:1rem 0}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:2rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Mathe · Stochastik · Oberstufe</div>
+  <h1>Binomialverteilung <span class="b">B(n; p)</span></h1>
+  <p class="lead">Alles für die Klausur auf einer Seite: Bernoulli-Kette, Formel, Erwartungswert, kumulierte Wahrscheinlichkeiten, Sigma-Regeln und Übungsaufgaben mit Lösungen. In der Mitte steht ein Rechner mit Histogramm zum Ausprobieren.</p>
+  <nav>
+    <a href="#grundlagen">Grundlagen</a><a href="#formel">Formel</a><a href="#kennwerte">μ und σ</a><a href="#rechner">Rechner</a><a href="#kumuliert">Kumuliert</a><a href="#sigma">Sigma-Regeln</a><a href="#mindestens">3-mal-mindestens</a><a href="#aufgaben">Aufgaben</a><a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<section id="grundlagen">
+  <h2><span class="n">1</span>Bernoulli-Experiment und Bernoulli-Kette</h2>
+  <p>Ein <b>Bernoulli-Experiment</b> ist ein Zufallsexperiment mit genau zwei Ausgängen: <span class="mark">Treffer</span> (Wahrscheinlichkeit <span class="mono">p</span>) oder <span class="mark">Niete</span> (Wahrscheinlichkeit <span class="mono">q = 1 − p</span>).</p>
+  <p>Wird ein Bernoulli-Experiment <span class="mono">n</span>-mal <b>unabhängig</b> wiederholt, heißt das <b>Bernoulli-Kette</b> der Länge <span class="mono">n</span>. Die Zufallsgröße <span class="mono">X</span> = „Anzahl der Treffer“ ist dann binomialverteilt.</p>
+  <h3>Checkliste: Ist X binomialverteilt?</h3>
+  <div class="grid2">
+    <div class="box"><b>Zwei Ausgänge</b><p>Jeder Versuch endet in Treffer oder Niete. Beispiel: „Sechs“ / „keine Sechs“.</p></div>
+    <div class="box"><b>p bleibt gleich</b><p>Die Trefferwahrscheinlichkeit ändert sich von Versuch zu Versuch nicht.</p></div>
+    <div class="box"><b>Unabhängig</b><p>Ein Ergebnis beeinflusst die anderen nicht (z. B. Ziehen <i>mit</i> Zurücklegen).</p></div>
+    <div class="box"><b>n ist fest</b><p>Die Anzahl der Versuche steht vorher fest.</p></div>
+  </div>
+  <p class="warn"><b>Klassiker in der Klausur:</b> Ziehen <i>ohne</i> Zurücklegen aus einer kleinen Urne ist <b>nicht</b> binomialverteilt, weil sich p nach jedem Zug ändert. Bei sehr großer Grundgesamtheit (z. B. 10 Personen aus einer Stadt) darf man trotzdem näherungsweise mit B(n; p) rechnen. Das muss man dann begründen.</p>
+</section>
+
+<section id="formel">
+  <h2><span class="n">2</span>Die Bernoulli-Formel</h2>
+  <div class="formula">
+    <span class="lbl">Merke</span>
+    P(X = k) =
+    <span class="bc"><span class="par">(</span><span class="st"><span>n</span><span>k</span></span><span class="par">)</span></span>
+    · p<sup>k</sup> · (1 − p)<sup>n − k</sup>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Teil</th><th>Bedeutung</th></tr>
+    <tr><td class="mono">(n über k)</td><td>Anzahl der Pfade im Baumdiagramm mit genau k Treffern. Berechnung: <span class="mono">n! / (k! · (n − k)!)</span>, GTR: <code>nCr</code></td></tr>
+    <tr><td class="mono">p<sup>k</sup></td><td>k Treffer, jeder mit Wahrscheinlichkeit p (Pfadmultiplikationsregel)</td></tr>
+    <tr><td class="mono">(1 − p)<sup>n − k</sup></td><td>die restlichen n − k Versuche sind Nieten</td></tr>
+  </table></div>
+  <h3>Beispiel</h3>
+  <p>Ein Würfel wird 5-mal geworfen. Wie groß ist die Wahrscheinlichkeit für genau 2 Sechsen?</p>
+  <div class="formula" style="font-size:1rem">P(X = 2) = (5 über 2) · (1/6)<sup>2</sup> · (5/6)<sup>3</sup> = 10 · 0,02778 · 0,5787 ≈ <b>0,1608</b></div>
+  <p>Wichtig: Immer zuerst <b>X definieren</b> („X: Anzahl der Sechsen“) und <b>n und p angeben</b> („X ist B(5; 1/6)-verteilt“). Dafür gibt es in der Klausur Punkte.</p>
+</section>
+
+<section id="kennwerte">
+  <h2><span class="n">3</span>Erwartungswert und Standardabweichung</h2>
+  <div class="grid2">
+    <div class="formula" style="margin:0"><span class="lbl">Erwartungswert</span>μ = E(X) = n · p</div>
+    <div class="formula" style="margin:0"><span class="lbl">Varianz</span>V(X) = n · p · (1 − p)</div>
+    <div class="formula" style="margin:0"><span class="lbl">Standardabweichung</span>σ = √( n · p · (1 − p) )</div>
+  </div>
+  <ul>
+    <li><b>μ</b> ist die Trefferanzahl, die man „im Mittel“ erwartet. Das Histogramm hat sein Maximum bei oder direkt neben μ.</li>
+    <li><b>σ</b> misst die Streuung: Je größer σ, desto breiter und flacher das Histogramm.</li>
+    <li>Für p = 0,5 ist die Verteilung symmetrisch. Für p &lt; 0,5 ist sie rechtsschief, für p &gt; 0,5 linksschief.</li>
+  </ul>
+</section>
+
+<section id="rechner">
+  <h2><span class="n">4</span>Rechner mit Histogramm</h2>
+  <p style="margin-top:0;color:var(--muted)">Schieberegler bewegen und beobachten, wie sich das Histogramm verändert. Die blau markierten Balken ergeben zusammen die gesuchte Wahrscheinlichkeit.</p>
+  <div class="calc">
+    <div class="ctrl">
+      <div><label for="n">n (Anzahl Versuche) <output id="nOut">20</output></label><input type="range" id="n" min="1" max="100" value="20"></div>
+      <div><label for="p">p (Trefferwahrscheinlichkeit) <output id="pOut">0,30</output></label><input type="range" id="p" min="0.01" max="0.99" step="0.01" value="0.3"></div>
+      <div><label for="mode">Gesucht</label>
+        <select id="mode">
+          <option value="eq">P(X = k) – genau</option>
+          <option value="le" selected>P(X ≤ k) – höchstens</option>
+          <option value="ge">P(X ≥ k) – mindestens</option>
+          <option value="bw">P(a ≤ X ≤ b) – zwischen</option>
+        </select></div>
+      <div id="kWrap"><label for="k">k <output id="kOut">5</output></label><input type="range" id="k" min="0" max="20" value="5"></div>
+      <div id="bWrap" hidden><label for="b">b (obere Grenze) <output id="bOut">8</output></label><input type="range" id="b" min="0" max="20" value="8"></div>
+      <div class="res">
+        <div class="q" id="q">P(X ≤ 5)</div>
+        <div class="v" id="v">0,4164</div>
+        <div class="s" id="s"></div>
+      </div>
+    </div>
+    <div class="chart">
+      <svg id="svg" viewBox="0 0 560 320" role="img" aria-label="Histogramm der Binomialverteilung"></svg>
+      <div class="legend"><span><i style="background:var(--blue)"></i>gesuchter Bereich</span><span><i style="background:var(--bar)"></i>übrige Werte</span><span><i style="background:var(--red)"></i>μ</span></div>
+      <div class="stats"><span>μ = <b id="mu"></b></span><span>σ = <b id="sd"></b></span><span id="laplace"></span></div>
+      <div class="gtr" id="gtr"></div>
+    </div>
+  </div>
+</section>
+
+<section id="kumuliert">
+  <h2><span class="n">5</span>Kumulierte Wahrscheinlichkeiten übersetzen</h2>
+  <p>Der GTR (bzw. die Tabelle) liefert fast immer nur <span class="mono">P(X ≤ k)</span>, also <code>binomcdf</code>. Alles andere muss man darauf zurückführen. Diese Tabelle solltest du auswendig können:</p>
+  <div class="tw"><table>
+    <tr><th>Im Text steht</th><th>Bedeutung</th><th>Rechnung</th></tr>
+    <tr><td>genau 4</td><td class="mono">P(X = 4)</td><td class="mono">binompdf(n,p,4)</td></tr>
+    <tr><td>höchstens 4</td><td class="mono">P(X ≤ 4)</td><td class="mono">F(4)</td></tr>
+    <tr><td>weniger als 4</td><td class="mono">P(X ≤ 3)</td><td class="mono">F(3)</td></tr>
+    <tr><td>mindestens 4</td><td class="mono">P(X ≥ 4)</td><td class="mono">1 − F(3)</td></tr>
+    <tr><td>mehr als 4</td><td class="mono">P(X ≥ 5)</td><td class="mono">1 − F(4)</td></tr>
+    <tr><td>zwischen 4 und 9 (einschließlich)</td><td class="mono">P(4 ≤ X ≤ 9)</td><td class="mono">F(9) − F(3)</td></tr>
+    <tr><td>mindestens einer</td><td class="mono">P(X ≥ 1)</td><td class="mono">1 − P(X = 0) = 1 − (1 − p)<sup>n</sup></td></tr>
+  </table></div>
+  <p class="warn"><b>Fehlerquelle Nr. 1:</b> Bei „mindestens k“ zieht man <span class="mono">F(k − 1)</span> ab, nicht <span class="mono">F(k)</span>. Der Wert k selbst gehört ja dazu.</p>
+</section>
+
+<section id="sigma">
+  <h2><span class="n">6</span>Sigma-Regeln</h2>
+  <p>Wenn die <span class="mark">Laplace-Bedingung σ &gt; 3</span> erfüllt ist, liegen die Werte von X mit bestimmten Wahrscheinlichkeiten in Intervallen um μ:</p>
+  <div class="tw"><table>
+    <tr><th>Intervall</th><th>Wahrscheinlichkeit</th><th></th></tr>
+    <tr><td class="mono">[μ − 1σ ; μ + 1σ]</td><td class="mono">≈ 68,3 %</td><td rowspan="3" style="color:var(--muted)">„klassische“ Sigma-Regeln</td></tr>
+    <tr><td class="mono">[μ − 2σ ; μ + 2σ]</td><td class="mono">≈ 95,4 %</td></tr>
+    <tr><td class="mono">[μ − 3σ ; μ + 3σ]</td><td class="mono">≈ 99,7 %</td></tr>
+    <tr><td class="mono">[μ − 1,64σ ; μ + 1,64σ]</td><td class="mono">≈ 90 %</td><td rowspan="3" style="color:var(--muted)">für Prognoseintervalle</td></tr>
+    <tr><td class="mono">[μ − 1,96σ ; μ + 1,96σ]</td><td class="mono">≈ 95 %</td></tr>
+    <tr><td class="mono">[μ − 2,58σ ; μ + 2,58σ]</td><td class="mono">≈ 99 %</td></tr>
+  </table></div>
+  <p><b>Runden bei Intervallen:</b> Die linke Grenze wird <b>aufgerundet</b>, die rechte <b>abgerundet</b>, weil X nur ganze Zahlen annimmt und das Intervall nicht größer werden darf.</p>
+  <p><b>Beispiel:</b> n = 200, p = 0,4 → μ = 80, σ = √48 ≈ 6,93 (&gt; 3, Laplace erfüllt).<br>95 %-Intervall: 80 ± 1,96 · 6,93 = [66,42 ; 93,58] → <b>[67 ; 93]</b>.</p>
+</section>
+
+<section id="mindestens">
+  <h2><span class="n">7</span>Die „3-mal-mindestens“-Aufgabe</h2>
+  <p>Typische Frage: <i>Wie oft muss man mindestens ziehen, damit man mit einer Wahrscheinlichkeit von mindestens 95 % mindestens einen Treffer hat?</i></p>
+  <ol>
+    <li>Ansatz: <span class="mono">P(X ≥ 1) ≥ 0,95</span></li>
+    <li>Gegenereignis: <span class="mono">1 − (1 − p)<sup>n</sup> ≥ 0,95</span> ⇔ <span class="mono">(1 − p)<sup>n</sup> ≤ 0,05</span></li>
+    <li>Logarithmieren: <span class="mono">n · ln(1 − p) ≤ ln(0,05)</span></li>
+    <li>Durch <span class="mono">ln(1 − p)</span> teilen. Das ist <b>negativ</b>, also dreht sich das Zeichen um!</li>
+  </ol>
+  <div class="formula"><span class="lbl">Ergebnis</span>n ≥ ln(1 − α) / ln(1 − p)  → immer aufrunden</div>
+  <p>Dabei ist α die geforderte Sicherheit (hier 0,95). Ist nicht „mindestens einer“, sondern z. B. „mindestens drei“ gefragt, geht es nicht mit Logarithmus. Dann probiert man mit dem GTR verschiedene n aus (Tabelle: <code>1 − binomcdf(n, p, 2)</code> für n = 1, 2, 3 …).</p>
+</section>
+
+<section id="aufgaben">
+  <h2><span class="n">8</span>Übungsaufgaben</h2>
+  <div class="task"><div class="t">Aufgabe 1 – Würfel</div>
+  <p>Ein fairer Würfel wird 10-mal geworfen. X ist die Anzahl der Sechsen.<br>a) P(genau 2 Sechsen) b) P(höchstens 1 Sechs) c) P(mindestens 3 Sechsen) d) Erwartungswert und Standardabweichung</p>
+  <details><summary>Lösung anzeigen</summary>
+    <p>X ist B(10; 1/6)-verteilt.</p>
+    <p>a) P(X = 2) = (10 über 2) · (1/6)² · (5/6)⁸ ≈ <b>0,2907</b><br>
+    b) P(X ≤ 1) = F(1) ≈ <b>0,4845</b><br>
+    c) P(X ≥ 3) = 1 − F(2) ≈ 1 − 0,7752 = <b>0,2248</b><br>
+    d) μ = 10 · 1/6 ≈ <b>1,67</b>, σ = √(10 · 1/6 · 5/6) ≈ <b>1,18</b></p>
+  </details></div>
+
+  <div class="task"><div class="t">Aufgabe 2 – Defekte Bauteile</div>
+  <p>5 % der Bauteile einer Produktion sind defekt. Es werden 50 Bauteile zufällig entnommen.<br>a) P(höchstens 2 defekt) b) P(mehr als 4 defekt) c) P(mindestens 2 und höchstens 5 defekt)</p>
+  <details><summary>Lösung anzeigen</summary>
+    <p>X: Anzahl defekter Bauteile, X ist B(50; 0,05)-verteilt (große Produktion, also näherungsweise unabhängig).</p>
+    <p>a) P(X ≤ 2) = F(2) ≈ <b>0,5405</b><br>
+    b) P(X ≥ 5) = 1 − F(4) ≈ <b>0,1036</b><br>
+    c) P(2 ≤ X ≤ 5) = F(5) − F(1) ≈ <b>0,6828</b></p>
+  </details></div>
+
+  <div class="task"><div class="t">Aufgabe 3 – Basketball</div>
+  <p>Eine Spielerin trifft bei einem Wurf mit p = 0,3. Wie oft muss sie mindestens werfen, um mit mindestens 95 % Wahrscheinlichkeit mindestens einmal zu treffen?</p>
+  <details><summary>Lösung anzeigen</summary>
+    <p>1 − 0,7ⁿ ≥ 0,95 ⇔ 0,7ⁿ ≤ 0,05 ⇔ n ≥ ln(0,05) / ln(0,7) ≈ 8,40</p>
+    <p>Sie muss mindestens <b>9-mal</b> werfen.</p>
+  </details></div>
+
+  <div class="task"><div class="t">Aufgabe 4 – Umfrage</div>
+  <p>40 % der Schülerinnen und Schüler einer großen Schule fahren mit dem Bus. Es werden 200 zufällig befragt. Gib ein Intervall an, in dem die Anzahl der Busfahrer mit etwa 95 % Wahrscheinlichkeit liegt.</p>
+  <details><summary>Lösung anzeigen</summary>
+    <p>μ = 200 · 0,4 = 80; σ = √(200 · 0,4 · 0,6) ≈ 6,93 &gt; 3 → Sigma-Regeln anwendbar.</p>
+    <p>80 ± 1,96 · 6,93 → [66,42 ; 93,58] → <b>[67 ; 93]</b>. Kontrolle mit GTR: P(67 ≤ X ≤ 93) ≈ 0,949.</p>
+  </details></div>
+
+  <div class="task"><div class="t">Aufgabe 5 – Begründen</div>
+  <p>Aus einer Urne mit 3 roten und 7 blauen Kugeln werden 4 Kugeln <i>ohne</i> Zurücklegen gezogen. X ist die Anzahl roter Kugeln. Ist X binomialverteilt?</p>
+  <details><summary>Lösung anzeigen</summary>
+    <p><b>Nein.</b> Nach jedem Zug ändert sich die Zusammensetzung der Urne und damit p (z. B. 3/10, danach 2/9 oder 3/9). Die Züge sind also nicht unabhängig und p ist nicht konstant. Hier rechnet man mit der hypergeometrischen Verteilung bzw. einem Baumdiagramm.</p>
+  </details></div>
+</section>
+
+<section id="quiz">
+  <h2><span class="n">9</span>Zufallsaufgaben-Trainer</h2>
+  <p style="margin-top:0;color:var(--muted)">Immer neue Aufgaben. Antwort auf 4 Nachkommastellen eingeben (Komma oder Punkt). Zum Rechnen darfst du den Rechner oben benutzen, besser ist aber dein GTR.</p>
+  <div class="quiz">
+    <p id="qText" style="font-weight:500;margin:0"></p>
+    <div class="row">
+      <input type="text" id="qIn" inputmode="decimal" placeholder="z. B. 0,2345" aria-label="Deine Antwort">
+      <button id="qCheck" type="button">Prüfen</button>
+      <button id="qNext" type="button" class="ghost">Neue Aufgabe</button>
+    </div>
+    <div class="fb" id="qFb" aria-live="polite"></div>
+    <div id="qScore" style="color:var(--muted);font-size:.9rem"></div>
+  </div>
+</section>
+
+<footer>Viel Erfolg in der Klausur!</footer>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const fmt=(x,d=4)=>x.toFixed(d).replace('.',',');
+  function lnC(n,k){let s=0;for(let i=1;i<=k;i++)s+=Math.log(n-k+i)-Math.log(i);return s}
+  function pmf(n,p,k){if(k<0||k>n)return 0;return Math.exp(lnC(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p))}
+  function cdf(n,p,k){let s=0;for(let i=0;i<=Math.min(k,n);i++)s+=pmf(n,p,i);return Math.min(1,s)}
+  const nE=$('n'),pE=$('p'),kE=$('k'),bE=$('b'),mE=$('mode'),svg=$('svg');
+  function draw(){
+    const n=+nE.value,p=+pE.value,mode=mE.value;
+    kE.max=n;bE.max=n; if(+kE.value>n)kE.value=n; if(+bE.value>n)bE.value=n;
+    let k=+kE.value,b=+bE.value;
+    if(mode==='bw'&&b<k){b=k;bE.value=k}
+    $('nOut').textContent=n;$('pOut').textContent=fmt(p,2);$('kOut').textContent=k;$('bOut').textContent=b;
+    $('bWrap').hidden=mode!=='bw';
+    document.querySelector('label[for=k]').firstChild.textContent=mode==='bw'?'a (untere Grenze) ':'k ';
+    const inSel=i=>mode==='eq'?i===k:mode==='le'?i<=k:mode==='ge'?i>=k:(i>=k&&i<=b);
+    let val,q,s,g;
+    const pp=fmt(p,2).replace(',','.');
+    if(mode==='eq'){val=pmf(n,p,k);q=`P(X = ${k})`;s='genau k Treffer';g=`binompdf(${n}, ${pp}, ${k})`}
+    else if(mode==='le'){val=cdf(n,p,k);q=`P(X ≤ ${k})`;s='höchstens k Treffer';g=`binomcdf(${n}, ${pp}, ${k})`}
+    else if(mode==='ge'){val=1-cdf(n,p,k-1);q=`P(X ≥ ${k}) = 1 − P(X ≤ ${k-1})`;s='mindestens k Treffer';g=`1 − binomcdf(${n}, ${pp}, ${k-1})`}
+    else {val=cdf(n,p,b)-cdf(n,p,k-1);q=`P(${k} ≤ X ≤ ${b}) = F(${b}) − F(${k-1})`;s='zwischen a und b Treffer (einschließlich)';g=`binomcdf(${n}, ${pp}, ${b}) − binomcdf(${n}, ${pp}, ${k-1})`}
+    $('q').textContent=q;$('v').textContent=fmt(Math.max(0,val));$('s').textContent=s+' · ≈ '+fmt(Math.max(0,val)*100,2)+' %';
+    $('gtr').textContent='GTR: '+g;
+    const mu=n*p,sd=Math.sqrt(n*p*(1-p));
+    $('mu').textContent=fmt(mu,2);$('sd').textContent=fmt(sd,2);
+    $('laplace').textContent=sd>3?'Laplace-Bedingung erfüllt (σ > 3)':'σ ≤ 3: Sigma-Regeln ungenau';
+    // chart
+    const W=560,H=320,L=46,R=10,T=14,B=34,pw=W-L-R,ph=H-T-B;
+    const probs=[];let max=0;for(let i=0;i<=n;i++){const v=pmf(n,p,i);probs.push(v);if(v>max)max=v}
+    const steps=[0.01,0.02,0.05,0.1,0.2,0.25,0.5];let st=steps.find(x=>max/x<=5)||0.5;
+    const ymax=Math.ceil(max/st)*st;
+    const bw=pw/(n+1);
+    let o='';
+    for(let y=0;y<=ymax+1e-9;y+=st){const yy=T+ph-(y/ymax)*ph;o+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="JetBrains Mono,monospace">${fmt(y,2)}</text>`}
+    const lab=Math.max(1,Math.ceil((n+1)/14));
+    for(let i=0;i<=n;i++){
+      const h=(probs[i]/ymax)*ph,x=L+i*bw;
+      o+=`<rect x="${x+bw*0.08}" y="${T+ph-h}" width="${Math.max(1,bw*0.84)}" height="${h}" fill="${inSel(i)?'var(--blue)':'var(--bar)'}"><title>P(X=${i}) = ${fmt(probs[i])}</title></rect>`;
+      if(i%lab===0)o+=`<text x="${x+bw/2}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="JetBrains Mono,monospace">${i}</text>`;
+    }
+    const mx=L+(mu+0.5)*bw;
+    o+=`<line x1="${mx}" x2="${mx}" y1="${T}" y2="${T+ph}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    o+=`<line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" stroke="var(--muted)" stroke-width="1"/>`;
+    o+=`<text x="${W-R}" y="${H-4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Inter,sans-serif">k (Anzahl Treffer)</text>`;
+    svg.innerHTML=o;
+  }
+  [nE,pE,kE,bE,mE].forEach(e=>e.addEventListener('input',draw));
+  draw();
+
+  // Quiz
+  let cur=null,right=0,total=0;
+  const words={eq:'genau',le:'höchstens',ge:'mindestens',lt:'weniger als',gt:'mehr als',bw:'zwischen'};
+  const ctx=[
+    ['Eine Münze wird','-mal geworfen. X: Anzahl „Kopf“.',[0.5]],
+    ['Ein Würfel wird','-mal geworfen. X: Anzahl Sechsen.',[1/6]],
+    ['Ein Multiple-Choice-Test hat','Fragen mit je 4 Antworten, es wird geraten. X: Anzahl richtiger Antworten.',[0.25]],
+    ['Es werden','Personen befragt. Die Wahrscheinlichkeit, dass eine Person Linkshänder ist, beträgt p. X: Anzahl Linkshänder.',[0.1,0.12,0.15]],
+    ['Eine Maschine produziert','Teile; jedes ist mit Wahrscheinlichkeit p fehlerhaft. X: Anzahl fehlerhafter Teile.',[0.02,0.04,0.05,0.08]],
+    ['Ein Basketballer wirft','Freiwürfe mit der Trefferquote p. X: Anzahl Treffer.',[0.6,0.7,0.75,0.8]]
+  ];
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  function newQ(){
+    const c=ctx[r(0,ctx.length-1)],p=c[2][r(0,c[2].length-1)],n=r(8,40);
+    const t=['eq','le','ge','lt','gt','bw'][r(0,5)];
+    const mu=Math.round(n*p);let k=Math.max(1,Math.min(n-1,mu+r(-2,2))),b=Math.min(n,k+r(2,5));
+    let ans,phr,sol;
+    if(t==='eq'){ans=pmf(n,p,k);phr=`genau ${k}`;sol=`P(X = ${k})`}
+    if(t==='le'){ans=cdf(n,p,k);phr=`höchstens ${k}`;sol=`P(X ≤ ${k}) = F(${k})`}
+    if(t==='ge'){ans=1-cdf(n,p,k-1);phr=`mindestens ${k}`;sol=`P(X ≥ ${k}) = 1 − F(${k-1})`}
+    if(t==='lt'){ans=cdf(n,p,k-1);phr=`weniger als ${k}`;sol=`P(X ≤ ${k-1}) = F(${k-1})`}
+    if(t==='gt'){ans=1-cdf(n,p,k);phr=`mehr als ${k}`;sol=`P(X ≥ ${k+1}) = 1 − F(${k})`}
+    if(t==='bw'){ans=cdf(n,p,b)-cdf(n,p,k-1);phr=`mindestens ${k} und höchstens ${b}`;sol=`P(${k} ≤ X ≤ ${b}) = F(${b}) − F(${k-1})`}
+    const ps=p===1/6?'1/6':fmt(p,2).replace(/0$/,'');
+    cur={ans,sol,n,ps};
+    $('qText').innerHTML=`${c[0]} <b>${n}</b>${c[1].startsWith('-')?'':' '}${c[1]} ${c[2].length>1||p!==c[2][0]?'':''}(p = ${ps})<br>Berechne die Wahrscheinlichkeit für <b>${phr}</b> Treffer.`;
+    $('qIn').value='';$('qFb').textContent='';$('qFb').className='fb';
+  }
+  $('qCheck').addEventListener('click',()=>{
+    const v=parseFloat($('qIn').value.replace(',','.').replace('%',''));
+    if(isNaN(v)){$('qFb').textContent='Bitte eine Zahl eingeben, z. B. 0,2345.';$('qFb').className='fb no';return}
+    const val=v>1?v/100:v;total++;
+    if(Math.abs(val-cur.ans)<=0.0006){right++;$('qFb').textContent=`Richtig! ${cur.sol} ≈ ${fmt(cur.ans)}`;$('qFb').className='fb ok'}
+    else{$('qFb').textContent=`Leider falsch. Ansatz: ${cur.sol} mit n = ${cur.n}, p = ${cur.ps} → ≈ ${fmt(cur.ans)}`;$('qFb').className='fb no'}
+    $('qScore').textContent=`${right} von ${total} richtig`;
+  });
+  $('qIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('qCheck').click()});
+  $('qNext').addEventListener('click',newQ);
+  newQ();
+})();
+</script>
